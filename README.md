@@ -44,7 +44,8 @@ epsm-db status
 Add building registry, address, property and EPC sources later with
 `--kinds buildings addresses properties epc`, then link and publish again.
 `epsm-db run config/gis-lake.toml --source-root /path/to/source-bundle` performs
-the complete workflow. The [GIS lake guide](docs/gis_first_lake.md) explains
+the complete workflow. The [national build runbook](docs/national_ingest.md) gives the order
+of work and the checks for a national build. The [GIS lake guide](docs/gis_first_lake.md) explains
 source adapters, matching rules, publication freshness and access.
 
 ## Use in QGIS or Python

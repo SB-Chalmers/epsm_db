@@ -452,15 +452,15 @@ Full SQL access to `gis` supports property/building/component/address/EPC/eviden
 joins through the numeric IDs. Vector tiles can later read these prepared layers;
 the branch does not introduce another serving stack.
 
-## Branch implementation status
+## Implementation status
 
-The replacement schema, import adapters, CLI, link rules, GIS publication,
-reader API and GeoPackage extracts are implemented. The separate `epsm_lake`
-candidate is ingesting national sources while the old ingestion service is paused.
-DeSO is published; operational checks covered registered-reader Python access,
-QGIS geometry discovery and an actual area extract. Full national ingestion,
-acceptance, performance measurements and the main-database switch remain pending.
-No unit-test suite was added or run during this setup.
+The schema, import adapters, CLI, link rules, GIS publication, reader API,
+GeoPackage extracts, coverage reports and release snapshots are implemented and
+tested against a disposable PostGIS database. The national `epsm_lake` finished
+ingestion and publication on 17 October 2026. The
+[national build runbook](national_ingest.md) describes how to rebuild, check and
+record it; [what the evidence means](evidence_contract.md) explains how to read
+its values.
 
 ## Client access and extracts
 
