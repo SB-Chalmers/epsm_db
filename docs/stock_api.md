@@ -197,7 +197,7 @@ Initialize fresh databases with `epsm-db init`; PostGIS must already be installe
 by an administrator when the database owner is not a superuser.
 
 The Python exports target the GIS lake. The historical `sweden-ubem` SQL operations
-are retired and archived under `archive/2026-10-29/`; no release migrates a legacy
+are retired (last shipped in [v0.3.0](https://github.com/SB-Chalmers/epsm_db/releases/tag/v0.3.0)); no release migrates a legacy
 database or promotes/deletes any database. Roll back application code only alongside the matching schema;
 retain the previous deployed runtime until the new publication is validated.
 

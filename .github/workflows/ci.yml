@@ -27,3 +27,7 @@ jobs:
       run: |
         python -m pytest -q tests/test_gis_stock_api.py tests/test_portable_records.py tests/test_lm_xml.py tests/test_operation_logging.py tests/test_documentation.py tests/test_packaged_resources.py tests/test_manage_db_access.py tests/test_sweden_ubem_shim.py
         python -m build --wheel
+  artefacts:
+    uses: SB-Chalmers/epsm_development/.github/workflows/artefact-check.yml@dev
+    with:
+      handbook-ref: dev
