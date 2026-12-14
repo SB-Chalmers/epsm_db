@@ -1,4 +1,4 @@
-"""Checks for the reviewed lake documentation; the retired pipeline is under archive/."""
+"""Checks for the reviewed lake documentation; the retired pipeline last shipped in v0.3.0."""
 
 import re
 from pathlib import Path

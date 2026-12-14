@@ -5,6 +5,20 @@ study selects a group of buildings (`Database.stock(...)`, cells, radius), check
 its size, streams or materializes `BuildingRecord`s and hands them to EPSM as
 portable records that name their evidence snapshot (#41). A PostGIS test covers
 intersecting filters, batch iteration, receipts and the JSON round trip.
+# Unreleased — weather moves to smhi2epw (14 December 2026)
+
+The Database package no longer owns weather (#45). Importing `epsm_db.weather`
+now issues a `DeprecationWarning`; the module will be removed in epsm_db 0.8.0.
+
+| Instead of | Use |
+| --- | --- |
+| `WeatherReference.from_epw(path, calendar_year=y)` | `smhi2epw.read_epw(path, calendar_year=y, require=smhi2epw.ENERGYPLUS_REQUIRED_FIELDS)`; the SHA-256 is in `frame.attrs["sha256"]` |
+| `WeatherReference.from_location(...)` | `smhi2epw.compile_epw(smhi2epw.EPWConfig(...))` |
+| `WeatherReference.climate()` | `epsm_core.weather.climate_from_epw(path, calendar_year=y)` |
+
+Until then, `WeatherReference` checks files with smhi2epw's shared `read_epw`
+instead of Core's calendar check. This needs the smhi2epw release that adds
+`read_epw(calendar_year=, require=)`, after 1.4.0.
 
 # Unreleased — coverage reports and release snapshots (14 December 2026)
 

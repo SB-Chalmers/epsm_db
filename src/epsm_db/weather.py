@@ -1,11 +1,31 @@
-"""Explicit weather references and optional, cached smhi2epw generation."""
+"""Deprecated weather references; weather belongs to smhi2epw and EPSM.
+
+The Database package does not own weather. Use smhi2epw to make and read EPW
+files and pass the file to EPSM's ``Building.simulate(...)``:
+
+- ``WeatherReference.from_epw(path, calendar_year=y)`` →
+  ``smhi2epw.read_epw(path, calendar_year=y, require=smhi2epw.ENERGYPLUS_REQUIRED_FIELDS)``;
+  the file's SHA-256 is in ``frame.attrs["sha256"]``.
+- ``WeatherReference.from_location(...)`` → ``smhi2epw.compile_epw(EPWConfig(...))``.
+- ``WeatherReference.climate()`` → ``epsm_core.weather.climate_from_epw``.
+
+This module will be removed in epsm_db 0.8.0.
+"""
 
 import hashlib
 import json
+import warnings
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from .records import implementation_hash
+
+warnings.warn(
+    "epsm_db.weather is deprecated and will be removed in epsm_db 0.8.0. "
+    "Read and make EPW files with smhi2epw (read_epw, compile_epw) and pass them to EPSM.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 def sha256_file(path, chunk_size=8 * 1024 * 1024):
@@ -24,11 +44,11 @@ class WeatherReference:
 
     @classmethod
     def from_epw(cls, path, *, calendar_year):
-        from epsm_core.weather import validate_epw_calendar
+        from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS, read_epw
 
         path = Path(path).resolve()
-        validate_epw_calendar(path, calendar_year)
-        return cls(str(path), calendar_year, sha256_file(path))
+        frame = read_epw(path, calendar_year=calendar_year, require=ENERGYPLUS_REQUIRED_FIELDS)
+        return cls(str(path), calendar_year, frame.attrs["sha256"])
 
     @classmethod
     def from_location(cls, *, latitude, longitude, year, directory, **options):
@@ -71,9 +91,11 @@ class WeatherReference:
         return reference
 
     def climate(self):
-        from epsm_core.weather import climate_from_epw, validate_epw_calendar
+        from epsm_core.weather import climate_from_epw
+        from smhi2epw import ENERGYPLUS_REQUIRED_FIELDS, read_epw
 
-        if sha256_file(self.epw_path) != self.sha256:
+        frame = read_epw(self.epw_path, calendar_year=self.calendar_year,
+                         require=ENERGYPLUS_REQUIRED_FIELDS)
+        if frame.attrs["sha256"] != self.sha256:
             raise ValueError("Referenced EPW checksum changed")
-        validate_epw_calendar(self.epw_path, self.calendar_year)
         return climate_from_epw(self.epw_path, calendar_year=self.calendar_year)
