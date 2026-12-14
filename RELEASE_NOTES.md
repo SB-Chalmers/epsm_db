@@ -1,3 +1,29 @@
+# Unreleased — replacing `sweden_ubem` imports (14 December 2026)
+
+Release 0.4.0 removed the `sweden_ubem` package without a transition, so study
+runners that still imported it failed in fresh environments (#32). A thin
+`sweden_ubem` package is installed again. Importing it issues a
+`DeprecationWarning` and forwards the names that moved into `epsm_db`. It will be
+removed in epsm_db 0.8.0.
+
+### Replacing `sweden_ubem` imports
+
+| Old import | New import |
+| --- | --- |
+| `from sweden_ubem import BuildingType` | `from epsm_db import BuildingType` |
+| `from sweden_ubem import BuildingRecord, Receipt` | `from epsm_db import BuildingRecord, Receipt` |
+| `from sweden_ubem import RecordCollection` | `from epsm_db.records import RecordCollection` |
+| `from sweden_ubem import Stock, StockCell` | `from epsm_db import Stock, StockCell` (built with `Database.stock(...)`) |
+| `from sweden_ubem import EPCHeatingTarget, heating_target_from_record` | `from epsm_db.epc_heating import ...` |
+| `sweden_ubem.lm_xml`, `.epc`, `.epc_heating`, `.enums`, `.records`, `.stock` | the module of the same name in `epsm_db` |
+| `from sweden_ubem import UBEM` | `from epsm_db import Database`; `Database(url).stock(...)` |
+| `from sweden_ubem import Building` | `Database(url).building(building_id)` |
+
+`Stock` and `StockCell` keep their names, but they now read the GIS lake through
+`Database`; constructor arguments from the old pipeline do not carry over. Retired
+names and modules, such as `UBEM` or `sweden_ubem.ingest`, raise an `ImportError`
+that names the replacement and the last release with the old code (v0.3.0).
+
 # Unreleased — small-house height plausibility (24 November 2026)
 
 Records of small houses (single-family type, or a register purpose starting with
