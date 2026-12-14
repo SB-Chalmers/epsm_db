@@ -16,7 +16,7 @@ Keep Tailscale connected, then create a PostgreSQL connection in QGIS:
 | Host | `csd-lab-precision-7540.tailb64966.ts.net` |
 | Port | `55433` |
 | Database | `epsm_lake` |
-| Username | Your registered CID, for example `ssanjay` |
+| Username | Your registered CID |
 | Password | Your existing PostgreSQL password |
 | SSL mode | Disable (the connection is carried over private Tailscale) |
 
@@ -34,45 +34,21 @@ browsing and bounding-box requests:
 
 Use **Save Features As → GeoPackage** in QGIS to export a filtered layer. For a
 bundle of layers selected by municipality or area, use the Python/CLI extractor.
-The database metadata and registered-role reads were checked on the server;
-the QGIS desktop UI has not been exercised on the Mac during this setup.
 
 ## Python
 
-The national lake and stock API are published at revision **10978**, schema version
-**2** (deployment completed 17 October 2026). Connection settings and the `ssanjay`
-reader role were checked on 18 October 2026. New source imports can advance this
-revision; consult `gis.publication_status` for the current state.
-
-### Install the branch on your Mac
-
-With your intended Python environment activated:
+Install the package from a checkout of this private repository (GitHub
+authentication is needed); database login uses your separate registered
+PostgreSQL CID and password:
 
 ```bash
-cd /Users/ssanjay/GitHub/epsm_db
-git fetch origin
-git switch codex/gis-first-data-lake
-git pull --ff-only origin codex/gis-first-data-lake
-python -m pip install -e .
-```
-
-For a new checkout instead:
-
-```bash
-git clone --branch codex/gis-first-data-lake https://github.com/SB-Chalmers/epsm_db.git
+git clone --branch dev https://github.com/SB-Chalmers/epsm_db.git
 cd epsm_db
 python -m pip install -e .
 ```
 
-GitHub authentication is needed for this private repository. Database login uses
-your separate registered PostgreSQL CID and password.
-
-A wheel is also available without a Git checkout. Run on the Mac:
-
-```bash
-scp 'csd-lab@csd-lab-precision-7540.tailb64966.ts.net:/home/csd-lab/ubem/runs/gis-lake-2026-10-16/dist-stock-api/epsm_db-0.4.0-py3-none-any.whl' .
-python -m pip install ./epsm_db-0.4.0-py3-none-any.whl
-```
+The current publication revision and schema version are in
+`gis.publication_status`; new source imports advance them.
 
 ### Stock API
 
@@ -85,7 +61,7 @@ db = Database(make_conninfo(
     host="csd-lab-precision-7540.tailb64966.ts.net",
     port=55433,
     dbname="epsm_lake",
-    user="ssanjay",
+    user="your-cid",
     password=getpass("Database password: "),
     sslmode="disable",
     connect_timeout=10,
@@ -110,7 +86,7 @@ lake = Lake(make_conninfo(
     host="csd-lab-precision-7540.tailb64966.ts.net",
     port=55433,
     dbname="epsm_lake",
-    user="ssanjay",  # use your CID
+    user="your-cid",
     password=getpass("Database password: "),
     sslmode="disable",
 ))
@@ -172,33 +148,6 @@ not all of Sweden. Their observation year and RegSO edition stay separate.
 Area-level statistics are context; no population or income is allocated to an
 individual building.
 
-## Operations on the database laptop
-
-```bash
-# Current stage and committed batch progress
-/home/csd-lab/ubem/control/gis-lake/epsm-db status
-cat /home/csd-lab/ubem/runs/gis-lake-2026-10-16/status.json
-cat /home/csd-lab/ubem/runs/gis-lake-2026-10-16/progress.json
-tail -n 20 /home/csd-lab/ubem/runs/gis-lake-2026-10-16/build.log
-systemctl --user status epsm-lake-build.service --no-pager
-
-# Pause / resume the replacement build
-systemctl --user stop epsm-lake-build.service
-systemctl --user start epsm-lake-build.service
-```
-
-The old `ubem-remote.service` is stopped and disabled. Its last status was saved
-under this run directory, and its original database remains intact. Resuming it
-would require `systemctl --user enable --now ubem-remote.service`; avoid running
-both national builders concurrently. The replacement uses its own non-superuser
-owner and a protected runtime credential file. It uses the already provisioned
-geospatial Python runtime without changing the frozen legacy application.
-
-Existing registered database readers inherit access through `ubem_readonly`.
-The onboarding service still advertises the old default database until the main
-lake switch is approved. No old database deletion or default switch is part of
-this build.
-
 ## Additional SCB layers
 
 See [Automatic SCB downloads](scb_open_data.md) for the ten population, housing,
@@ -214,7 +163,7 @@ Unresolved parts are retained for GIS overlays and optional extracts.
 
 ## Model workflow
 
-The version-0.4.0 stock workflow is deployed. See [the stock API](stock_api.md) for
+See [the stock API](stock_api.md) for
 lazy selections, catalogue cells, portable evidence, conversion and complete
 classification-selected extracts. The existing `Lake` API remains the GIS and
 administration interface.

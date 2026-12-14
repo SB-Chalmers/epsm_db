@@ -112,9 +112,10 @@ See [remote user access](docs/remote_user_access.md) and the
 The earlier national ingestion pipeline (`sweden_ubem`, its `sweden-ubem` command,
 schema 0.0.4 migrations, the native PostgreSQL scripts, the remote runtime and
 their studies) was retired on 29 October 2026 when the data lake became the
-supported database. Its files are kept verbatim under `archive/2026-10-29/` with
-their original paths; they are not installed, tested or maintained. The last
-release that shipped it is [v0.3.0](https://github.com/SB-Chalmers/epsm_db/releases/tag/v0.3.0).
+supported database. It is no longer in this repository and is not installed,
+tested or maintained. The last release that shipped it is
+[v0.3.0](https://github.com/SB-Chalmers/epsm_db/releases/tag/v0.3.0); its files
+remain there and in the git history.
 
 The separate `epsm_lake` national database finished ingestion and publication on
 17 October 2026. The stock API is deployed on schema version 2.

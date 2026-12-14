@@ -2,8 +2,8 @@
 
 `epsm-db` is a small source lake and GIS publication pipeline. It targets a
 **fresh PostgreSQL 15+ / PostGIS database**. The earlier modelling schema and its
-`sweden-ubem` pipeline were retired on 29 October 2026 (archived under
-`archive/2026-10-29/`); nothing migrates a legacy database in place.
+`sweden-ubem` pipeline were retired on 29 October 2026 (last shipped in
+[v0.3.0](https://github.com/SB-Chalmers/epsm_db/releases/tag/v0.3.0)); nothing migrates a legacy database in place.
 
 ## Model
 
