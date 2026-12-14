@@ -98,6 +98,18 @@ Catalogue inspection uses Data 0.7.0+ public `Catalogue` methods. See
 [catalogue inspection](docs/catalogue_inspection.md) and the
 [offline record example](examples/catalogue_record.py).
 
+## Coverage and release snapshots
+
+```python
+report = db.coverage()               # buildings with each kind of evidence, per municipality
+report.table(shares=True)
+pinned = Database("service=epsm_lake", snapshot="2026.12")  # reads fail if the lake moves on
+pinned.snapshot().citation()          # name, digest and revision for a study's provenance
+```
+
+An administrator records a published revision with `epsm-db snapshot 2026.12`.
+See [coverage reports and release snapshots](docs/release_snapshots.md).
+
 ## Existing databases
 
 `Database`, `Stock` and `BuildingRecord` target GIS lake schema version 2.

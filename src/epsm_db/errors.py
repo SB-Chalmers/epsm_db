@@ -24,3 +24,11 @@ class AmbiguousRecordError(RetrievalError):
         self.candidates = candidates
         self.receipt = candidates.receipt
         super().__init__("Multiple matching buildings; inspect candidates")
+
+
+class SnapshotUnavailableError(LookupError):
+    """The requested release snapshot does not exist in this lake."""
+
+
+class SnapshotMismatchError(RuntimeError):
+    """The lake no longer holds the evidence of the pinned release snapshot."""

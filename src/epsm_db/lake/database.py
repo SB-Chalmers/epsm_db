@@ -1,5 +1,6 @@
 """Small administration API; source imports and GIS publication are independent."""
 from contextlib import contextmanager
+import json
 import os
 import math
 from pathlib import Path
@@ -78,26 +79,37 @@ class Lake:
             connection.execute(resource('002_gis.sql').read_text(), prepare=False)
             connection.execute(resource('007_scb_views.sql').read_text(), prepare=False)
             connection.execute(resource('009_model_api.sql').read_text(), prepare=False)
+            connection.execute(resource('010_release_snapshots.sql').read_text(), prepare=False)
             for layer in MODEL_LAYERS:
                 connection.execute(sql.SQL('REFRESH MATERIALIZED VIEW gis.{}').format(sql.Identifier(layer)))
             connection.execute('UPDATE lake.publication SET linked_revision=revision,published_revision=revision,model_revision=revision,published_at=now()')
         return {'schema_version': SCHEMA_VERSION, 'created': True, 'gis_layers': list(LAYERS)}
 
     def migrate(self):
-        """Extend a version-1 lake in place; publish before model record access."""
+        """Extend an older lake in place without reimporting sources.
+
+        A version-1 lake gains the version-2 model API; publish before model
+        record access. Any lake without release snapshots gains the snapshot
+        table and the reader views for source files and snapshots.
+        """
         with self.writer(initialized=False) as connection, connection.transaction():
             version = connection.execute('SELECT version FROM lake.schema_version').fetchone()[0]
-            if version == SCHEMA_VERSION:
-                return {'schema_version': version, 'changed': False}
-            if version != 1:
-                raise ValueError('Only a version-1 lake can migrate to version 2')
-            connection.execute(resource('009_model_api.sql').read_text(), prepare=False)
-            # Preserve existing reader principals without granting canonical-table access.
-            roles = connection.execute("""SELECT DISTINCT grantee FROM information_schema.table_privileges
-                WHERE table_schema='gis' AND privilege_type='SELECT' AND grantee<>current_user""").fetchall()
-            for (role,) in roles:
-                connection.execute(sql.SQL('GRANT SELECT ON ALL TABLES IN SCHEMA gis TO {}').format(sql.Identifier(role)))
-        return {'schema_version': SCHEMA_VERSION, 'changed': True, 'publication_required': True}
+            if version not in (1, SCHEMA_VERSION):
+                raise ValueError('Only a version-1 or version-2 lake can migrate')
+            result = {'schema_version': SCHEMA_VERSION, 'changed': False}
+            if version == 1:
+                connection.execute(resource('009_model_api.sql').read_text(), prepare=False)
+                result.update(changed=True, publication_required=True)
+            if not connection.execute("SELECT to_regclass('lake.release_snapshot')").fetchone()[0]:
+                connection.execute(resource('010_release_snapshots.sql').read_text(), prepare=False)
+                result.update(changed=True, release_snapshots='added')
+            if result['changed']:
+                # Preserve existing reader principals without granting canonical-table access.
+                roles = connection.execute("""SELECT DISTINCT grantee FROM information_schema.table_privileges
+                    WHERE table_schema='gis' AND privilege_type='SELECT' AND grantee<>current_user""").fetchall()
+                for (role,) in roles:
+                    connection.execute(sql.SQL('GRANT SELECT ON ALL TABLES IN SCHEMA gis TO {}').format(sql.Identifier(role)))
+        return result
 
     def ingest(self, manifest, **kwargs):
         from .ingest import ingest_manifest
@@ -150,6 +162,68 @@ class Lake:
                 report('publish_layer_prepared', layer=layer)
             connection.execute('UPDATE lake.publication SET published_revision=revision,model_revision=revision,published_at=clock_timestamp()')
         return {'published': list(layers), 'source_revision': row[0]}
+
+    def create_snapshot(self, snapshot_id, *, note=None):
+        """Record the current published revision as an immutable release snapshot.
+
+        Parameters
+        ----------
+        snapshot_id : str
+            A short, lower-case, URL-safe name that studies will cite, such as
+            ``"2026.12"``. It cannot be reused.
+        note : str, optional
+            A sentence for readers, such as what changed since the last snapshot.
+
+        Returns
+        -------
+        epsm_db.release.ReleaseSnapshot
+            The stored snapshot, with its manifest, digest and coverage report.
+
+        Raises
+        ------
+        ValueError
+            When the lake is not fully linked and published, a source file is
+            incomplete or failed, the id is invalid or taken, or this revision
+            already has a snapshot. Nothing is written in that case.
+        """
+        from psycopg.types.json import Jsonb
+        from .. import __version__
+        from ..release import (CoverageReport, ReleaseSnapshot, build_manifest, check_snapshot_id,
+                               digest, read_coverage, read_source_coverage)
+
+        check_snapshot_id(snapshot_id)
+        with self.writer() as connection, connection.transaction():
+            if not connection.execute("SELECT to_regclass('lake.release_snapshot')").fetchone()[0]:
+                raise ValueError('This lake has no release snapshot table yet. Run epsm-db migrate first.')
+            connection.execute('LOCK TABLE lake.release_snapshot IN EXCLUSIVE MODE')
+            with connection.cursor(row_factory=dict_row) as cursor:
+                cursor.execute('SELECT * FROM gis.publication_status')
+                publication = dict(cursor.fetchone(), schema_version=SCHEMA_VERSION)
+                revision = publication['source_revision']
+                if any(publication[k] != revision for k in ('linked_revision', 'published_revision', 'model_revision')):
+                    raise ValueError('Finish epsm-db link and epsm-db publish before creating a snapshot.')
+                if publication['incomplete_source_files']:
+                    raise ValueError('Some source files are not completely imported; see epsm-db status.')
+                cursor.execute('SELECT snapshot_id FROM lake.release_snapshot WHERE source_revision=%s OR snapshot_id=%s',
+                               (revision, snapshot_id))
+                taken = cursor.fetchone()
+                if taken:
+                    raise ValueError(f"Snapshot {taken['snapshot_id']!r} already covers this revision or uses this id.")
+                rows = read_coverage(cursor, 'municipality')
+                sources = read_source_coverage(cursor)
+                manifest = build_manifest(cursor, publication, rows)
+                identity = {'snapshot_id': snapshot_id, 'digest': digest(manifest),
+                            'source_revision': revision, 'schema_version': SCHEMA_VERSION,
+                            'published_at': publication['published_at']}
+                report = CoverageReport('municipality', rows, sources, publication=identity)
+                cursor.execute(
+                    """INSERT INTO lake.release_snapshot(snapshot_id,digest,sources_digest,source_revision,
+                        schema_version,published_at,created_with,note,manifest,coverage)
+                       VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+                    (snapshot_id, identity['digest'], digest(manifest['sources']), revision, SCHEMA_VERSION,
+                     publication['published_at'], f'epsm_db {__version__}', note, Jsonb(manifest),
+                     Jsonb(json.loads(json.dumps(report.to_dict(), default=str)))))
+                return ReleaseSnapshot.from_row(cursor.fetchone())
 
     def grant_reader(self, role):
         with self.writer() as connection, connection.transaction():
