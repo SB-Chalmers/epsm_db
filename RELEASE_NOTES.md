@@ -1,3 +1,11 @@
+# Unreleased — selecting many buildings for EPSM (14 December 2026)
+
+[docs/multi_building_selection.md](docs/multi_building_selection.md) shows how a
+study selects a group of buildings (`Database.stock(...)`, cells, radius), checks
+its size, streams or materializes `BuildingRecord`s and hands them to EPSM as
+portable records that name their evidence snapshot (#41). A PostGIS test covers
+intersecting filters, batch iteration, receipts and the JSON round trip.
+
 # Unreleased — coverage reports and release snapshots (14 December 2026)
 
 Studies can now name and pin the exact evidence they used (#43), and every
