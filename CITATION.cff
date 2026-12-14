@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use EPSM DB in your research, please cite it as below, with the version you used."
+title: "EPSM DB: Swedish building evidence database"
+type: software
+authors:
+  - family-names: Somanath
+    given-names: Sanjay
+    affiliation: Chalmers University of Technology
+  - family-names: Hollberg
+    given-names: Alexander
+    affiliation: Chalmers University of Technology
+repository-code: "https://github.com/SB-Chalmers/epsm_db"
+license: MIT
+abstract: "A PostGIS database and Python tools for linked Swedish building evidence, source provenance and EPSM model inputs."
+keywords:
+  - building stock
+  - GIS
+  - PostGIS
+  - Sweden
+  - urban building energy modelling

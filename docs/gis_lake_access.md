@@ -13,8 +13,8 @@ Keep Tailscale connected, then create a PostgreSQL connection in QGIS:
 | Setting | Value |
 | --- | --- |
 | Name | EPSM GIS lake |
-| Host | `csd-lab-precision-7540.tailb64966.ts.net` |
-| Port | `55433` |
+| Host | The lake's private host name (ask the EPSM maintainers) |
+| Port | The lake's port (ask the EPSM maintainers) |
 | Database | `epsm_lake` |
 | Username | Your registered CID |
 | Password | Your existing PostgreSQL password |
@@ -37,9 +37,8 @@ bundle of layers selected by municipality or area, use the Python/CLI extractor.
 
 ## Python
 
-Install the package from a checkout of this private repository (GitHub
-authentication is needed); database login uses your separate registered
-PostgreSQL CID and password:
+Install the package from a checkout of this repository. Database login uses your
+separate registered PostgreSQL CID and password:
 
 ```bash
 git clone --branch dev https://github.com/SB-Chalmers/epsm_db.git
@@ -58,8 +57,8 @@ from psycopg.conninfo import make_conninfo
 from epsm_db import Database
 
 db = Database(make_conninfo(
-    host="csd-lab-precision-7540.tailb64966.ts.net",
-    port=55433,
+    host="<lake-host>",
+    port=<lake-port>,
     dbname="epsm_lake",
     user="your-cid",
     password=getpass("Database password: "),
@@ -83,8 +82,8 @@ from psycopg.conninfo import make_conninfo
 from epsm_db import Lake
 
 lake = Lake(make_conninfo(
-    host="csd-lab-precision-7540.tailb64966.ts.net",
-    port=55433,
+    host="<lake-host>",
+    port=<lake-port>,
     dbname="epsm_lake",
     user="your-cid",
     password=getpass("Database password: "),

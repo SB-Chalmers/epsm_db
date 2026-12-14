@@ -146,3 +146,11 @@ GeoPackage extracts, supplied source coverage and build monitoring.
 [Automatic SCB downloads](docs/scb_open_data.md) add national population, household,
 housing, income, employment, education, vehicle and energy statistics to the same
 area/statistics model.
+
+## How to cite
+
+If you use EPSM DB in research, please cite the version you used. GitHub's
+"Cite this repository" button gives the reference from [CITATION.cff](CITATION.cff).
+
+Researchers outside the core team who want to contribute: see
+[Contributing as an outside researcher](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/contributing-for-researchers.md).
