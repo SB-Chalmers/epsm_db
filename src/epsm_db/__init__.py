@@ -4,7 +4,8 @@ Importing this package opens no connection and loads no modelling catalogue.
 """
 __version__ = "0.6.1"
 __all__ = ["Lake", "Database", "Stock", "StockCell", "BuildingRecord", "Receipt", "BuildingType",
-           "PublicationPendingError", "RecordNotFoundError", "BoundaryUnavailableError"]
+           "PublicationPendingError", "RecordNotFoundError", "BoundaryUnavailableError",
+           "SnapshotMismatchError", "SnapshotUnavailableError"]
 
 
 def __getattr__(name):
@@ -23,7 +24,8 @@ def __getattr__(name):
     if name == "BuildingType":
         from .enums import BuildingType
         return BuildingType
-    if name in {"PublicationPendingError", "RecordNotFoundError", "BoundaryUnavailableError"}:
+    if name in {"PublicationPendingError", "RecordNotFoundError", "BoundaryUnavailableError",
+                "SnapshotMismatchError", "SnapshotUnavailableError"}:
         from . import errors
         return getattr(errors, name)
     raise AttributeError(name)

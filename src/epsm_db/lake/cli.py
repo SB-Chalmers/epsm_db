@@ -7,6 +7,7 @@ import sys
 import psycopg
 
 from .database import Lake
+from ..errors import PublicationPendingError, SnapshotMismatchError, SnapshotUnavailableError
 from .ingest import KINDS
 
 
@@ -14,7 +15,7 @@ def build_parser():
     parser = argparse.ArgumentParser(prog='epsm-db', description='Import source evidence, link entities, publish indexed GIS layers.')
     parser.add_argument('--log-level', choices=('DEBUG','INFO','WARNING','ERROR','CRITICAL'), default='INFO')
     commands = parser.add_subparsers(dest='command', required=True)
-    for command in ('init', 'migrate', 'ingest', 'link', 'publish', 'run', 'status', 'grant', 'extract', 'fetch-scb', 'reparse-purposes'):
+    for command in ('init', 'migrate', 'ingest', 'link', 'publish', 'run', 'status', 'grant', 'extract', 'fetch-scb', 'reparse-purposes', 'coverage', 'snapshot', 'snapshots'):
         sub = commands.add_parser(command)
         sub.add_argument('--database-url', help='Defaults to EPSM_DATABASE_URL, then UBEM_DATABASE_URL')
         if command in ('ingest', 'run'):
@@ -47,6 +48,15 @@ def build_parser():
             sub.add_argument('--area-code')
             sub.add_argument('--boundary-version')
             sub.add_argument('--batch-rows', type=int, default=10000)
+        if command == 'coverage':
+            from ..release import GROUPINGS
+            sub.add_argument('--by', choices=tuple(GROUPINGS), default='municipality')
+            sub.add_argument('--output', help='Existing directory for coverage.json, coverage.csv, sources.csv and coverage.md')
+            sub.add_argument('--overwrite', action='store_true', help='Replace report files already in --output')
+        if command == 'snapshot':
+            sub.add_argument('snapshot_id', help="Short lower-case name that studies cite, e.g. 2026.12")
+            sub.add_argument('--note', help='One sentence for readers, e.g. what changed since the last snapshot')
+            sub.add_argument('--output', help='Existing directory for snapshot.json and its coverage report')
         if command == 'publish':
             sub.add_argument('--force', action='store_true', help='Refresh GIS snapshots even when their revision is unchanged')
         if command == 'grant':
@@ -80,6 +90,26 @@ def main(argv=None):
             result = lake.extract(args.output, layers=args.layers, municipality_code=args.municipality_code,
                 bbox=args.bbox, area_type=args.area_type, area_code=args.area_code,
                 boundary_version=args.boundary_version, batch_rows=args.batch_rows)
+        if args.command == 'coverage':
+            from ..database import Database
+            report = Database(args.database_url).coverage(by=args.by)
+            result = {'national': report.national(), 'publication': report.publication}
+            if args.output:
+                result['files'] = report.export(args.output, overwrite=args.overwrite)
+        if args.command == 'snapshot':
+            if args.output:  # Check the destination before the immutable snapshot is written.
+                from pathlib import Path
+                existing = [n for n in ('snapshot.json', 'coverage.json', 'coverage.csv', 'sources.csv', 'coverage.md')
+                            if (Path(args.output) / n).exists()]
+                if not Path(args.output).is_dir() or existing:
+                    raise ValueError(f'--output must be an existing directory without {", ".join(existing) or "report files"}')
+            snapshot = lake.create_snapshot(args.snapshot_id, note=args.note)
+            result = snapshot.citation()
+            if args.output:
+                result['files'] = snapshot.export(args.output)
+        if args.command == 'snapshots':
+            from ..database import Database
+            result = Database(args.database_url).snapshots().to_dict(orient='records')
         if args.command == 'migrate':
             result = lake.migrate()
         if args.command == 'status':
@@ -91,7 +121,8 @@ def main(argv=None):
     except KeyboardInterrupt:
         print('Interrupted. Committed import batches can be resumed with the same manifest.', file=sys.stderr)
         return 130
-    except (ValueError, OSError, psycopg.Error) as error:
+    except (ValueError, OSError, psycopg.Error, PublicationPendingError, SnapshotMismatchError,
+            SnapshotUnavailableError) as error:
         print(f'Error: {error}', file=sys.stderr)
         return 1
 

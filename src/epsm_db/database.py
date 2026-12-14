@@ -6,18 +6,41 @@ import psycopg
 from psycopg.rows import dict_row
 
 from ._logging import operation
-from .errors import PublicationPendingError
+from .errors import PublicationPendingError, SnapshotMismatchError, SnapshotUnavailableError
 from .lake.database import Lake
+from .release import (
+    CoverageReport,
+    ReleaseSnapshot,
+    check_snapshot_id,
+    digest,
+    read_coverage,
+    read_source_coverage,
+    source_manifest,
+)
 
 
 class Database:
-    """Connect lazily to a GIS lake. Connection details never appear in repr."""
+    """Connect lazily to a GIS lake. Connection details never appear in repr.
 
-    def __init__(self, database_url=None):
+    Parameters
+    ----------
+    database_url : str, optional
+        A libpq connection string. Defaults to ``EPSM_DATABASE_URL``.
+    snapshot : str, optional
+        Pin every read to a release snapshot, such as ``"2026.12"``. Reads then
+        raise :class:`~epsm_db.errors.SnapshotMismatchError` if the lake no
+        longer holds that snapshot's evidence. Receipts always name the snapshot
+        that matches the publication they were read from, pinned or not.
+    """
+
+    def __init__(self, database_url=None, *, snapshot=None):
         self._lake = Lake(database_url)
+        self._pin = None if snapshot is None else check_snapshot_id(snapshot)
+        self._pin_verified = None
 
     def __repr__(self):
-        return "Database(GIS lake; connection configured)"
+        pinned = f"; pinned to snapshot {self._pin!r}" if self._pin else ""
+        return f"Database(GIS lake; connection configured{pinned})"
 
     @staticmethod
     def _publication(connection):
@@ -46,13 +69,46 @@ class Database:
 
         return dict(row, client_version=__version__)
 
+    def _release(self, connection, publication):
+        """Name the snapshot of ``publication``; enforce the pin if there is one.
+
+        ``gis.publication_status`` already reports the matching snapshot, so an
+        unpinned read costs no extra query. A pinned read checks the source-file
+        manifest once per ``Database`` and the revision on every read.
+        """
+        publication.setdefault("snapshot_id", None)
+        publication.setdefault("snapshot_digest", None)
+        if not self._pin or (publication["snapshot_id"] == self._pin
+                             and self._pin_verified == publication["snapshot_digest"]):
+            return publication
+        has_snapshots = connection.execute(
+            "SELECT to_regclass('gis.release_snapshots') IS NOT NULL AS present"
+        ).fetchone()["present"]
+        snapshot = has_snapshots and connection.execute(
+            "SELECT snapshot_id,digest,sources_digest,source_revision FROM gis.release_snapshots "
+            "WHERE snapshot_id=%s", (self._pin,)).fetchone()
+        if not snapshot:
+            raise SnapshotUnavailableError(
+                f"This lake has no release snapshot {self._pin!r}; list them with Database.snapshots()."
+            )
+        if publication["snapshot_id"] != self._pin:
+            raise SnapshotMismatchError(
+                f"The lake has moved on from snapshot {self._pin!r} (revision "
+                f"{snapshot['source_revision']}) to revision {publication['source_revision']}. "
+                "Use the archived copy of that release, or open the lake without the pin."
+            )
+        if digest(source_manifest(connection)) != snapshot["sources_digest"]:
+            raise SnapshotMismatchError(f"The source files no longer match snapshot {self._pin!r}.")
+        self._pin_verified = snapshot["digest"]
+        return publication
+
     @contextmanager
     def _read(self):
         with self._lake.connect(
             row_factory=dict_row, application_name="epsm-db stock reader"
         ) as connection:
             connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-            publication = self._publication(connection)
+            publication = self._release(connection, self._publication(connection))
             yield connection, publication
 
     def stock(
@@ -96,6 +152,82 @@ class Database:
             return pd.DataFrame(
                 connection.execute("SELECT * FROM gis.sources ORDER BY fid").fetchall()
             )
+
+    def coverage(self, *, by="municipality"):
+        """Count buildings with each kind of evidence in the current publication.
+
+        Parameters
+        ----------
+        by : {"municipality", "county", "building_type", "national"}
+            How to group the counts.
+
+        Returns
+        -------
+        epsm_db.release.CoverageReport
+            Counts per area and per source. ``report.table(shares=True)`` adds
+            shares; ``report.export(directory)`` writes JSON, CSV and Markdown.
+
+        Notes
+        -----
+        This reads every published building once; a national count takes a few
+        minutes. A release snapshot stores its municipal report, available
+        without a new count from ``Database.snapshot(id).coverage``.
+        """
+        with self._read() as (connection, publication):
+            rows = read_coverage(connection, by)
+            sources = read_source_coverage(connection)
+        return CoverageReport(by, rows, sources, publication=publication)
+
+    def snapshots(self):
+        """List the release snapshots of this lake, oldest first, as a DataFrame."""
+        import pandas as pd
+
+        columns = ["snapshot_id", "digest", "source_revision", "published_at", "created_at", "note"]
+        with self._lake.connect(row_factory=dict_row) as connection:
+            if not connection.execute(
+                "SELECT to_regclass('gis.release_snapshots') IS NOT NULL AS present"
+            ).fetchone()["present"]:
+                return pd.DataFrame(columns=columns)
+            rows = connection.execute(
+                f"SELECT {','.join(columns)} FROM gis.release_snapshots ORDER BY source_revision"
+            ).fetchall()
+        return pd.DataFrame(rows, columns=columns)
+
+    def snapshot(self, snapshot_id=None):
+        """Return one release snapshot with its manifest and coverage report.
+
+        Parameters
+        ----------
+        snapshot_id : str, optional
+            The snapshot to read. Defaults to the pinned snapshot, then to the
+            snapshot of the current publication.
+
+        Raises
+        ------
+        SnapshotUnavailableError
+            When there is no such snapshot.
+        """
+        with self._lake.connect(row_factory=dict_row) as connection:
+            if not connection.execute(
+                "SELECT to_regclass('gis.release_snapshots') IS NOT NULL AS present"
+            ).fetchone()["present"]:
+                raise SnapshotUnavailableError("This lake has no release snapshots yet.")
+            wanted = snapshot_id or self._pin
+            if wanted:
+                row = connection.execute(
+                    "SELECT * FROM gis.release_snapshots WHERE snapshot_id=%s", (wanted,)
+                ).fetchone()
+            else:
+                row = connection.execute(
+                    """SELECT r.* FROM gis.release_snapshots r JOIN gis.publication_status p
+                       ON p.published_revision=r.source_revision"""
+                ).fetchone()
+        if row is None:
+            raise SnapshotUnavailableError(
+                f"No release snapshot {wanted!r}." if wanted else
+                "The current publication has no release snapshot."
+            )
+        return ReleaseSnapshot.from_row(row)
 
     def boundaries(self, **filters):
         return self.features("boundaries", **filters)

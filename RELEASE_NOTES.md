@@ -1,3 +1,26 @@
+# Unreleased — coverage reports and release snapshots (14 December 2026)
+
+Studies can now name and pin the exact evidence they used (#43), and every
+release reports how complete its evidence is (#44).
+
+- `Database.coverage(by=...)` counts buildings with a footprint, valid geometry,
+  construction year, building type, components, determined height, property,
+  address, EPC, single-building EPC, and all core model inputs together, per
+  municipality, county, building type or nationally. `CoverageReport.table()`,
+  `.export(directory)` (JSON, CSV, Markdown) and `epsm-db coverage --output DIR`.
+- `Lake.create_snapshot(id)` and `epsm-db snapshot ID` record the current published
+  revision as an immutable release snapshot with a SHA-256 digest of its source
+  files, row counts and coverage. `Database.snapshots()` and `Database.snapshot(id)`
+  read them; `ReleaseSnapshot.citation()` gives what a study records.
+- `Database(url, snapshot=id)` pins reads: they raise `SnapshotMismatchError` once
+  the lake has moved on. Receipts name the matching snapshot in
+  `receipt.snapshot["snapshot_id"]` and `["snapshot_digest"]`.
+- `epsm-db migrate` adds the snapshot table and the reader views
+  `gis.release_snapshots` and `gis.source_files` to an existing lake;
+  `gis.publication_status` gains `snapshot_id` and `snapshot_digest`. No source
+  is reimported, and the schema version stays 2.
+
+See [docs/release_snapshots.md](docs/release_snapshots.md).
 # Unreleased — replacing `sweden_ubem` imports (14 December 2026)
 
 Release 0.4.0 removed the `sweden_ubem` package without a transition, so study
