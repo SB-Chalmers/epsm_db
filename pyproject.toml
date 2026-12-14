@@ -31,7 +31,7 @@ epsm-db = "epsm_db.lake.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["epsm_db*"]
+include = ["epsm_db*", "sweden_ubem*"]
 
 [tool.setuptools.package-data]
 epsm_db = ["municipality_names.json"]

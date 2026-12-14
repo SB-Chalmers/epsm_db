@@ -116,6 +116,8 @@ supported database. It is no longer in this repository and is not installed,
 tested or maintained. The last release that shipped it is
 [v0.3.0](https://github.com/SB-Chalmers/epsm_db/releases/tag/v0.3.0); its files
 remain there and in the git history.
+Importing `sweden_ubem` still works until epsm_db 0.8.0: it warns and forwards the
+names that moved. [The release notes](RELEASE_NOTES.md) list the replacement imports.
 
 The separate `epsm_lake` national database finished ingestion and publication on
 17 October 2026. The stock API is deployed on schema version 2.
