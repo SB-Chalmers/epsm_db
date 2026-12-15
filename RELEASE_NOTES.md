@@ -1,3 +1,10 @@
+# Unreleased — no connection details in the docs (15 December 2026)
+
+- Example connection URLs in the README, `docs/gis_first_lake.md` and
+  `docs/national_ingest.md` now use `<owner>`, `<host>` and `<port>`
+  placeholders. A test checks that no page states a real host, port or
+  account (#79).
+
 # Unreleased — select buildings for a study (15 December 2026)
 
 - `docs/multi_building_selection.md` is now a how-to: pin a snapshot, choose by
