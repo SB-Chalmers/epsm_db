@@ -1,3 +1,13 @@
+# Unreleased — renamed or removed (15 December 2026)
+
+These old names are gone, with no deprecated aliases (#75). Use the replacement.
+
+| Old | Use instead |
+| --- | --- |
+| `import sweden_ubem` and its modules | `epsm_db`; see "Replacing `sweden_ubem` imports" below |
+| `epsm_db.weather.WeatherReference` | `smhi2epw.read_epw`, `smhi2epw.compile_epw` or `epsm_core.weather.climate_from_epw`; see "weather moves to smhi2epw" below |
+| `pip install epsm_db[weather]` | `pip install smhi2epw` |
+
 # Unreleased — printouts suggest the next step (15 December 2026)
 
 `Database`, `Stock`, `StockCell`, a building from `Database.building`,
@@ -31,18 +41,14 @@ portable records that name their evidence snapshot (#41). A PostGIS test covers
 intersecting filters, batch iteration, receipts and the JSON round trip.
 # Unreleased — weather moves to smhi2epw (14 December 2026)
 
-The Database package no longer owns weather (#45). Importing `epsm_db.weather`
-now issues a `DeprecationWarning`; the module will be removed in epsm_db 0.8.0.
+The Database package no longer owns weather (#45). `epsm_db.weather` and the
+`weather` extra are removed, with no deprecated alias (#75, SB-Chalmers/epsm#114).
 
 | Instead of | Use |
 | --- | --- |
 | `WeatherReference.from_epw(path, calendar_year=y)` | `smhi2epw.read_epw(path, calendar_year=y, require=smhi2epw.ENERGYPLUS_REQUIRED_FIELDS)`; the SHA-256 is in `frame.attrs["sha256"]` |
 | `WeatherReference.from_location(...)` | `smhi2epw.compile_epw(smhi2epw.EPWConfig(...))` |
 | `WeatherReference.climate()` | `epsm_core.weather.climate_from_epw(path, calendar_year=y)` |
-
-Until then, `WeatherReference` checks files with smhi2epw's shared `read_epw`
-instead of Core's calendar check. This needs the smhi2epw release that adds
-`read_epw(calendar_year=, require=)`, after 1.4.0.
 
 # Unreleased — coverage reports and release snapshots (14 December 2026)
 
@@ -70,10 +76,9 @@ See [docs/release_snapshots.md](docs/release_snapshots.md).
 # Unreleased — replacing `sweden_ubem` imports (14 December 2026)
 
 Release 0.4.0 removed the `sweden_ubem` package without a transition, so study
-runners that still imported it failed in fresh environments (#32). A thin
-`sweden_ubem` package is installed again. Importing it issues a
-`DeprecationWarning` and forwards the names that moved into `epsm_db`. It will be
-removed in epsm_db 0.8.0.
+runners that still imported it failed in fresh environments (#32). This release
+is a clean break (SB-Chalmers/epsm#114): importing `sweden_ubem` fails, and the
+table below gives the import to use instead (#75).
 
 ### Replacing `sweden_ubem` imports
 
@@ -89,9 +94,8 @@ removed in epsm_db 0.8.0.
 | `from sweden_ubem import Building` | `Database(url).building(building_id)` |
 
 `Stock` and `StockCell` keep their names, but they now read the GIS lake through
-`Database`; constructor arguments from the old pipeline do not carry over. Retired
-names and modules, such as `UBEM` or `sweden_ubem.ingest`, raise an `ImportError`
-that names the replacement and the last release with the old code (v0.3.0).
+`Database`; constructor arguments from the old pipeline do not carry over. The
+last release with the old pipeline code is v0.3.0.
 
 # Unreleased — small-house height plausibility (24 November 2026)
 
