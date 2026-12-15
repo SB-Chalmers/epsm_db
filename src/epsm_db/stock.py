@@ -366,10 +366,10 @@ class Stock:
     def component_frame(self, *, limit=1000, after=None):
         return self._frame(component=True, limit=limit, after=after)
 
-    def extract(self, output, *, layers=BUILDING_LAYERS, batch_rows=10000):
+    def extract(self, path, *, layers=BUILDING_LAYERS, batch_rows=10000):
         filters = self._filters
         return self.db._lake.extract(
-            output,
+            path,
             layers=layers,
             batch_rows=batch_rows,
             _stock=self,

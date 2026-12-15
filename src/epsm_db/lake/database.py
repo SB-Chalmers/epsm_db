@@ -278,10 +278,10 @@ class Lake:
                 return [dict(row, geometry=bytes(row['geometry']) if row['geometry'] is not None else None)
                         for row in cursor]
 
-    def extract(self, output, **selection):
+    def extract(self, path, **selection):
         """Stream a municipality, area or bbox selection into a GeoPackage."""
         from .extract import extract
-        return extract(self, output, **selection)
+        return extract(self, path, **selection)
 
     def status(self):
         with self.connect(autocommit=True) as connection:

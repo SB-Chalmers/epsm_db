@@ -137,9 +137,9 @@ class Database:
         """Read the existing bounded GIS API, including during a new import."""
         return self._lake.features(layer, **selection)
 
-    def extract(self, output, **selection):
+    def extract(self, path, **selection):
         """Geographic GIS extract; use stock.extract for classification selections."""
-        return self._lake.extract(output, **selection)
+        return self._lake.extract(path, **selection)
 
     def status(self):
         """Reader-safe publication status; administrative import status is Lake.status()."""

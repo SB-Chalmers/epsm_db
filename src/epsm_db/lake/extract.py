@@ -28,7 +28,7 @@ def _string(value):
     return str(value)
 
 
-def extract(lake, output, *, layers=DEFAULT_LAYERS, municipality_code=None,
+def extract(lake, path, *, layers=DEFAULT_LAYERS, municipality_code=None,
             bbox=None, area_type=None, area_code=None, boundary_version=None,
             batch_rows=10000, _stock=None):
     """Export whole intersecting features, never clipped or silently row-limited.
@@ -43,7 +43,7 @@ def extract(lake, output, *, layers=DEFAULT_LAYERS, municipality_code=None,
     import pyogrio
     import shapely
 
-    output = Path(output).expanduser().resolve()
+    output = Path(path).expanduser().resolve()
     layers = tuple(dict.fromkeys(layers))
     if not layers or set(layers) - (set(LAYERS) | ALIASES):
         raise ValueError('Choose published GIS map layers')
