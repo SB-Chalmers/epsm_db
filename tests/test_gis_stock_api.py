@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 from shapely.geometry import Polygon, box
 
-from epsm_db import BuildingRecord, BuildingType, Database, Receipt, Stock
+from epsm_db import BuildingRecord, BuildingType, Database, Lake, Receipt, Stock
 
 
 def record(identifier="one", geometry=None):
@@ -152,9 +152,10 @@ def test_printouts_are_one_short_line_that_ends_with_the_next_step():
     db = Database("postgresql://user:secret@host/no_connection")
     stock = db.stock(municipality="Uddevalla")
     item = record()
-    objects = (db, stock, db.building("one"), item, item.receipt)
+    lake = Lake("postgresql://user:secret@host:5432/no_connection")
+    objects = (db, stock, db.building("one"), item, item.receipt, lake)
     for obj in objects:
         text = repr(obj)
         assert "\n" not in text and len(text) <= 160, text
         assert "Next: ." in text, text
-        assert "secret" not in text, text
+        assert "secret" not in text and "host" not in text and "5432" not in text, text

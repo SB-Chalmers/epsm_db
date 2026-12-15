@@ -37,6 +37,9 @@ class Lake:
         if not self.url:
             raise ValueError('Set EPSM_DATABASE_URL or pass --database-url')
 
+    def __repr__(self):
+        return "Lake(connection configured). Next: .connect() or .extract(path, municipality_code=...)"
+
     def connect(self, **kwargs):
         kwargs.setdefault('application_name', 'epsm-db GIS lake')
         return psycopg.connect(self.url, **kwargs)
