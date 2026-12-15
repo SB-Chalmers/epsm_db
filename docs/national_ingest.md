@@ -30,7 +30,7 @@ and linking rules. This page is the order of work and the checks between steps.
 
 Boundaries, roads and SCB statistics are declared separately in
 `config/gis-context.toml` and `config/scb-open-data.toml`; see
-[Mac source transfer](mac_gis_sources.md) and [SCB open data](scb_open_data.md).
+[context sources](context_sources.md) and [SCB open data](scb_open_data.md).
 
 Source files must not change once imported. A changed file is a new source
 release: give it a new `version` in the manifest.

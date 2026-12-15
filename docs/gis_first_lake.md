@@ -252,8 +252,8 @@ geometry for every indicator/year/category. Add indicator/period/dimension
 filters before mapping it. Ordinary `gis.boundaries` and road browsing use the
 prepared spatially indexed snapshots.
 
-`config/gis-context.toml` declares the Mac-provided DeSO 2025 GeoPackage and NVDB
-GeoPackage ZIP exports. See [Mac source transfer](mac_gis_sources.md) for the exact
+`config/gis-context.toml` declares the DeSO 2025 GeoPackage and NVDB
+GeoPackage ZIP exports. See [context sources](context_sources.md) for the exact
 staging paths/commands. Other national boundaries and SCB statistics need their
 source files and explicit manifests; the schema supports them but does not claim
 those inputs are already supplied. `config/gis-statistics.example.toml` shows
@@ -436,8 +436,8 @@ epsm-db grant ubem_readonly
 The role receives SELECT on `gis`, with no source-table ownership or ingestion
 privileges. Database roles are cluster-wide; existing participant credentials can
 be reused on a second database by granting their group there. For a new database
-on this laptop's PostgreSQL instance, use the existing private Tailscale host and
-port, selecting the new database name in QGIS. The source onboarding service can
+on the same PostgreSQL instance, use the existing private Tailscale host and port,
+selecting the new database name in QGIS. The source onboarding service can
 remain on its configured database while access to this snapshot is granted
 separately. Moving onboarding's default database is a separate cutover.
 

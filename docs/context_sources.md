@@ -1,8 +1,7 @@
-# Add the Mac's DeSO and NVDB sources
+# Add the DeSO and NVDB context sources
 
-The incoming directory has been prepared on the database laptop:
-`/home/csd-lab/ubem/data/gis-lake-incoming/`.
-All three files arrived on 16 October 2026 and their source metadata was inspected:
+Statistical areas (DeSO 2025) and the national road database (NVDB) are context
+layers for the lake. They are supplied as three GeoPackage files:
 
 | File | Layer | Features | CRS |
 | --- | --- | ---: | --- |
@@ -10,29 +9,22 @@ All three files arrived on 16 October 2026 and their source metadata was inspect
 | `nvdb/Sverige_Vägbredd_GeoPackage.zip` | `NVDB_DK_O_31_Vagbredd` | 923,322 | EPSG:3006 |
 | `nvdb/Sverige_Vägtrafiknät_GeoPackage.zip` | `NVDB_DK_O_88_Vagtrafiknat` | 2,498,565 | EPSG:3006 |
 
-DeSO has been imported into `epsm_lake` and published as `gis.deso`.
-NVDB ingestion is queued in the active replacement build. Registered-reader
-Python access, GIS geometry metadata and an actual GeoPackage extract have been
-checked operationally. Full national ingestion and validation remain in progress.
+The counts are those of the October 2026 deliveries. In the national `epsm_lake`,
+DeSO is published as `gis.deso` and NVDB as the `gis.roads` layers.
 
-## Transfer from the Mac
+## Copy the files to the server
 
-With Tailscale connected, run these in the **Mac's Terminal**:
+Put the files in one incoming directory on the database server, keeping the
+`nvdb/` folder and its ZIP archives as delivered. For example, over SSH:
 
 ```bash
-rsync -av --progress --partial \
-  '/Users/ssanjay/Library/CloudStorage/OneDrive-Chalmers/Desktop/postdoc/Data/DeSO_2025.gpkg' \
-  'csd-lab@csd-lab-precision-7540.tailb64966.ts.net:/home/csd-lab/ubem/data/gis-lake-incoming/'
-
-rsync -av --progress --partial \
-  '/Users/ssanjay/Library/CloudStorage/OneDrive-Chalmers/Desktop/postdoc/nvdb/' \
-  'csd-lab@csd-lab-precision-7540.tailb64966.ts.net:/home/csd-lab/ubem/data/gis-lake-incoming/nvdb/'
+rsync -av --progress --partial /path/to/DeSO_2025.gpkg \
+  USER@LAKE-HOST:/path/to/gis-lake-incoming/
+rsync -av --progress --partial /path/to/nvdb/ \
+  USER@LAKE-HOST:/path/to/gis-lake-incoming/nvdb/
 ```
 
-This copies the NVDB directory, including its GeoPackage ZIP archives, and retains the Mac
-originals. SSH uses the laptop's Linux account `csd-lab`; this authentication is
-separate from participant PostgreSQL credentials. The laptop's SSH service was
-active when this guide was prepared.
+Server SSH accounts are separate from the PostgreSQL reader accounts.
 
 ## Import into the new lake
 
@@ -43,9 +35,8 @@ active when this guide was prepared.
   archives, with their exact layer names. Source FIDs, network identifiers,
   original attributes and geometries are preserved.
 
-On the database laptop, use the new branch/environment and set
-`EPSM_DATABASE_URL` to a **fresh GIS lake database**. The currently running schema
-0.0.4 service is a separate deployment. The manifest now uses the inspected layer names and explicit field mappings:
+On the database server, set `EPSM_DATABASE_URL` to the GIS lake database. The
+manifest uses the inspected layer names and explicit field mappings:
 
 - DeSO: `desokod` is the area code, `kommunkod` the municipality and `regsokod`
   the parent RegSO code. The source revision is `2025_v1`, with boundary edition
@@ -64,10 +55,10 @@ On the database laptop, use the new branch/environment and set
   feature has the same type.
 
 ```bash
-cd /home/csd-lab/epsm_db
+cd /path/to/epsm_db
 epsm-db init
 epsm-db ingest config/gis-context.toml \
-  --source-root /home/csd-lab/ubem/data/gis-lake-incoming \
+  --source-root /path/to/gis-lake-incoming \
   --kinds areas roads
 epsm-db link
 epsm-db publish
@@ -88,6 +79,5 @@ records remain inspectable through **gis.road_attributes**. `ELEMENT_ID` is reta
 as a network reference, with no assumption that it uniquely identifies a theme
 feature or event.
 
-The replacement build is running; see [GIS lake access](gis_lake_access.md) for
-connection settings, extract commands, source coverage and monitoring. The legacy
-national ingestion is paused and its database is retained.
+See [GIS lake access](gis_lake_access.md) for connection settings, extract
+commands, source coverage and monitoring.
