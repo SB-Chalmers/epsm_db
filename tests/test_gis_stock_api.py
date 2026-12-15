@@ -159,3 +159,13 @@ def test_printouts_are_one_short_line_that_ends_with_the_next_step():
         assert "\n" not in text and len(text) <= 160, text
         assert "Next: ." in text, text
         assert "secret" not in text and "host" not in text and "5432" not in text, text
+
+
+def test_package_help_names_things_that_exist():
+    import epsm_db
+
+    text = epsm_db.__doc__
+    assert "First steps" in text and "docs/stock_api.md" in text
+    for name in ("Database", "Stock", "BuildingRecord", "Lake"):
+        assert name in text and hasattr(epsm_db, name)
+    assert hasattr(epsm_db.Database, "stock") and "postgresql://" not in text
