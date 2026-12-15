@@ -1,3 +1,10 @@
+# Unreleased — printouts suggest the next step (15 December 2026)
+
+`Database`, `Stock`, `StockCell`, a building from `Database.building`,
+`BuildingRecord` and `Receipt` print one short line that ends with what to do next,
+for example `Database(GIS lake; connection configured). Next: .stock(municipality=...)
+or .record(building_id)` (#47).
+
 # Unreleased — PyPI packaging (15 December 2026)
 
 The version is written in `pyproject.toml`, so tools can read it without building, and the
