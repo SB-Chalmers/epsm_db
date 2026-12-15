@@ -1,3 +1,13 @@
+# Unreleased — PyPI packaging (15 December 2026)
+
+The version is written in `pyproject.toml`, so tools can read it without building, and the
+package metadata carries the README, authors, keywords, classifiers and project links.
+Publishing to PyPI: tagging `v<version>` now runs `.github/workflows/release.yml`, which
+builds the sdist and wheel, checks them with twine and that the tag names the package
+version, and publishes them to PyPI by trusted publishing (GitHub environment `pypi`, no
+stored token). Development checks now install the built wheel in a fresh environment.
+(#51)
+
 # Unreleased — API reference (15 December 2026)
 
 An API reference is built from the docstrings with Sphinx (`docs/conf.py`,
