@@ -114,6 +114,27 @@ sha256sum epsm_lake-2026.12.dump > epsm_lake-2026.12.dump.sha256
 how studies pin and cite it. Then grant readers access with
 `epsm-db grant ROLE` (see [remote user access](remote_user_access.md)).
 
+## Close a build in one go
+
+`scripts/close_national_build.py` runs the steps of the last two sections in order
+on the database server: `migrate`, the building-purpose re-read (only when the dry
+run finds buildings to update, followed by `link` and `publish`), `status` with the
+checks above, `coverage`, and, when asked, `snapshot` and a `pg_dump`. It stops at
+the first failed check, before anything is recorded, and writes every result and
+log to the run directory together with a filled-in `run-record.md`.
+
+```bash
+export EPSM_DATABASE_URL='postgresql://OWNER@localhost:PORT/epsm_lake'
+python scripts/close_national_build.py config/gis-lake.toml \
+  --source-root /path/to/source-bundle \
+  --snapshot 2026.12 --note "National build for the December 2026 release" \
+  --run-dir runs/close-2026.12 --operator "Your name" --dump
+```
+
+Leave out `--snapshot` for a check-only run. The spot checks in QGIS and the
+comparison with the source deliveries' own counts stay manual: add them to the
+run record afterwards.
+
 ## Update an existing lake
 
 You do not need to rebuild to add sources or apply a fix:
@@ -151,5 +172,6 @@ notes.
   [GIS lake guide](gis_first_lake.md) used revision 13345). Release 0.6.1 (22
   November 2026) requires re-reading building purposes before model facts include
   community-function purposes. This build has no release snapshot yet. The first
-  one is taken with `epsm-db migrate` and `epsm-db snapshot`, once `epsm-db status`
-  confirms the purposes were re-read and the revision is published.
+  one is taken on the server with `scripts/close_national_build.py` (see
+  [Close a build in one go](#close-a-build-in-one-go)), which re-reads the purposes,
+  checks the revision is published and records snapshot `2026.12`.
