@@ -578,7 +578,7 @@ class StockCell(Stock):
     @property
     def archetype_slot(self):
         """Resolve the LoD2 fabric slot; the observed ventilation filter does not select it."""
-        from epsm_data import ArchetypeKey
+        from epsm_data.catalogue import ArchetypeKey
 
         if self.climate_zone is None:
             raise ValueError("Specify climate_zone for a full archetype slot")
