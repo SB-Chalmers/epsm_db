@@ -20,7 +20,7 @@ def cid(value):
     if value.endswith('@chalmers.se'):
         value=value[:-len('@chalmers.se')]
     if not re.fullmatch(r'[a-z][a-z0-9]{1,30}',value):
-        raise ValueError('Enter a CID such as ssanjay or ssanjay@chalmers.se.')
+        raise ValueError('Enter a CID such as alice or alice@chalmers.se.')
     return value
 
 

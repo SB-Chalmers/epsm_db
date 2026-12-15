@@ -72,8 +72,8 @@ municipality, RegSO, DeSO, SCB grids, statistical observations and NVDB road dat
 Statistics retain both observation period and boundary edition. Buildings link to
 areas; NVDB features retain network references and their original attributes.
 
-The Mac's `DeSO_2025.gpkg` and NVDB `geopackage.zip` sources are declared in
-`config/gis-context.toml`. See [transfer and import instructions](docs/mac_gis_sources.md).
+The `DeSO_2025.gpkg` and NVDB `geopackage.zip` sources are declared in
+`config/gis-context.toml`. See [transfer and import instructions](docs/context_sources.md).
 Declarations alone do not load sources; inspect the deployment coverage before importing.
 
 ## Stock Python API

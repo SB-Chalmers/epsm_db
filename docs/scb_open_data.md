@@ -40,15 +40,11 @@ mid-download source update or changed selection fails instead of mixing releases
 Normalized JSONL files are bounded by the request selection; their file
 checkpoints provide normal lake import/resume behavior.
 
-On this laptop, the snapshot is:
-`/home/csd-lab/ubem/data/scb-open-2026-10-16/`.
-Its `download-status.json` records downloaded tables. The lake build automatically
-imports this snapshot in the `scb_open_tables` stage. The queue waits for the
-ongoing geometry/link publication stage to finish before checkpointing the next
-source-ingestion stage and activating the updated code. Queue state is recorded
-in `/home/csd-lab/ubem/runs/gis-lake-2026-10-16/scb-queue.json`.
+Each snapshot's `download-status.json` records the downloaded tables. A lake build
+imports a snapshot in its `scb_open_tables` stage, after the geometry and link
+publication stage has finished.
 
-For another completed lake build, the equivalent manual steps are:
+To add a snapshot to a completed lake build by hand:
 
 ```bash
 epsm-db ingest /path/to/new-scb-snapshot/manifest.toml

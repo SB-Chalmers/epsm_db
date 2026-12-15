@@ -21,20 +21,20 @@ from scripts import postgres_enrollment as web
 def configuration():
     return dict(mode=admin.MODE,container='test-container',database='test_database',
                 database_host='database.example.org',database_port=5432,
-                activation_origin='https://access.example.org',sender='ssanjay@chalmers.se',
-                admin_email='ssanjay@chalmers.se',service_database_url='configured-separately')
+                activation_origin='https://access.example.org',sender='maintainer@chalmers.se',
+                admin_email='maintainer@chalmers.se',service_database_url='configured-separately')
 
 
-@pytest.mark.parametrize('value',['alice@other.se','../alice','alice;DROP ROLE x','ssanjay\nBcc:x@evil.se','a'*32])
+@pytest.mark.parametrize('value',['alice@other.se','../alice','alice;DROP ROLE x','alice\nBcc:x@evil.se','a'*32])
 def test_identity_injection_rejected(value):
     with pytest.raises(ValueError):
         common.cid(value)
 
 
 def test_cid_and_endpoint_validation():
-    assert common.cid(' SSANJAY@chalmers.se ')=='ssanjay'
+    assert common.cid(' ALICE@chalmers.se ')=='alice'
     with pytest.raises(ValueError):
-        common.address('ssanjay@chalmers.se\nBcc:other@example.org')
+        common.address('alice@chalmers.se\nBcc:other@example.org')
     for value in ['http://example.org','https://user:pass@example.org','https://example.org/path']:
         with pytest.raises(ValueError):
             common.https_origin(value)
@@ -43,21 +43,21 @@ def test_cid_and_endpoint_validation():
 
 def test_invitation_uses_fragment_and_no_temporary_password():
     token=secrets.token_urlsafe(32)
-    message=common.email_message(configuration(),'ssanjay',token)
+    message=common.email_message(configuration(),'alice',token)
     body=message.get_content()
-    assert message['To']=='ssanjay@chalmers.se'
-    assert '/#cid=ssanjay&token='+token in body
+    assert message['To']=='alice@chalmers.se'
+    assert '/#cid=alice&token='+token in body
     assert 'ssh-keygen' not in body
     assert 'Password:' not in body
-    ready=common.email_message(configuration(),'ssanjay').get_content()
-    assert 'Username: ssanjay' in ready and 'QGIS' in ready and 'psycopg.connect' in ready
+    ready=common.email_message(configuration(),'alice').get_content()
+    assert 'Username: alice' in ready and 'QGIS' in ready and 'psycopg.connect' in ready
     assert token not in ready
 
 
 def test_generated_role_has_no_login_or_password_and_readonly_grants():
-    query=admin.new_invitation_sql(configuration(),'ssanjay',secrets.token_urlsafe(32))
+    query=admin.new_invitation_sql(configuration(),'alice',secrets.token_urlsafe(32))
     assert 'NOLOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE' in query
-    assert 'GRANT ubem_readonly TO "ssanjay"' in query
+    assert 'GRANT ubem_readonly TO "alice"' in query
     assert 'GRANT SELECT ON catalog.dataset,catalog.dataset_layer' in query
     assert 'ssh' not in query and 'PASSWORD ' not in query
 
@@ -69,14 +69,14 @@ def test_registration_fails_closed_before_provisioning_when_endpoints_unready(mo
     monkeypatch.setattr(admin,'readiness',not_ready)
     monkeypatch.setattr(admin,'sql',lambda *a:pytest.fail('Must not provision account'))
     with pytest.raises(ValueError,match='not ready'):
-        admin.register(SimpleNamespace(cid='ssanjay'))
+        admin.register(SimpleNamespace(cid='alice'))
 
 
 def test_email_queue_failure_keeps_private_draft(tmp_path,monkeypatch):
     def fail(*args,**kwargs):
         raise subprocess.CalledProcessError(1,args[0])
     monkeypatch.setattr(common.subprocess,'run',fail)
-    queued,path=common.deliver(configuration(),common.email_message(configuration(),'ssanjay'),tmp_path)
+    queued,path=common.deliver(configuration(),common.email_message(configuration(),'alice'),tmp_path)
     assert not queued and Path(path).exists()
     assert Path(path).stat().st_mode&0o777==0o600
 
@@ -88,7 +88,7 @@ def client(monkeypatch):
 
 
 def request_body():
-    return dict(cid='ssanjay',token=secrets.token_urlsafe(32),password='A long test password!',confirm='A long test password!')
+    return dict(cid='alice',token=secrets.token_urlsafe(32),password='A long test password!',confirm='A long test password!')
 
 
 def test_activation_validates_origin_json_and_password_before_database(client,monkeypatch):
@@ -108,7 +108,7 @@ def test_activation_returns_connection_details_without_password(client,monkeypat
     monkeypatch.setattr(web,'activate',lambda config,name,*a:common.connection_details(config,name))
     result=client.post('/activate',base_url='https://access.example.org',json=request_body())
     assert result.status_code==200
-    assert result.json['connection']['username']=='ssanjay'
+    assert result.json['connection']['username']=='alice'
     assert 'password' not in result.json['connection']
     assert 'A long test password!' not in result.get_data(as_text=True)
     assert result.headers['Cache-Control']=='no-store'
@@ -282,15 +282,15 @@ def private_serve_state():
 
 def test_tailscale_email_includes_network_invitation_and_correct_ssl_setting():
     config=tailscale_configuration()
-    assert common.connection_details(config,'ssanjay')['sslmode']=='disable'
-    invitation=common.email_message(config,'ssanjay',secrets.token_urlsafe(32)).get_content()
+    assert common.connection_details(config,'alice')['sslmode']=='disable'
+    invitation=common.email_message(config,'alice',secrets.token_urlsafe(32)).get_content()
     assert config['tailscale_share_url'] in invitation
     assert 'Install Tailscale' in invitation and 'Chalmers network/VPN' not in invitation
-    ready=common.email_message(config,'ssanjay').get_content()
+    ready=common.email_message(config,'alice').get_content()
     assert "sslmode='disable'" in ready and 'Tailscale encrypts' in ready
     config['database_host']='unrelated.example.org'
     with pytest.raises(ValueError,match='identity'):
-        common.connection_details(config,'ssanjay')
+        common.connection_details(config,'alice')
 
 
 def test_tailscale_serve_rejects_public_funnel_and_existing_services():
@@ -368,12 +368,12 @@ def test_tailscale_page_has_correct_network_guidance():
 def test_first_registration_runs_guided_setup_automatically(tmp_path,monkeypatch):
     monkeypatch.setattr(admin,'STATE',tmp_path)
     monkeypatch.setattr(admin.os,'geteuid',lambda:0)
-    monkeypatch.setattr(admin.sys,'argv',['manage_db_access.py','register','ssanjay'])
+    monkeypatch.setattr(admin.sys,'argv',['manage_db_access.py','register','alice'])
     steps=[]
     monkeypatch.setattr(admin,'setup',lambda args:steps.append('setup') or True)
     monkeypatch.setattr(admin,'register',lambda args,**k:steps.append(('register',args.cid)))
     admin.main()
-    assert steps==['setup',('register','ssanjay')]
+    assert steps==['setup',('register','alice')]
 
 
 def test_cancelled_first_setup_never_registers_user(tmp_path,monkeypatch):
