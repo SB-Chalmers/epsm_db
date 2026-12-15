@@ -1,3 +1,10 @@
+# Unreleased — API reference (15 December 2026)
+
+An API reference is built from the docstrings with Sphinx (`docs/conf.py`,
+`docs/index.rst`, the new `docs` extra). Pull-request checks build it with `-W`
+and run the docstring examples. `BuildingType` documents its values and archetype
+category, and `CONTRIBUTING.md` points to the shared handbook (#48).
+
 # Unreleased — selecting many buildings for EPSM (14 December 2026)
 
 [docs/multi_building_selection.md](docs/multi_building_selection.md) shows how a

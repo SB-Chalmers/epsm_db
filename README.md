@@ -41,8 +41,9 @@ epsm-db publish
 epsm-db status
 ```
 
-Add building registry, address, property and EPC sources later with
-`--kinds buildings addresses properties epc`, then link and publish again.
+Building registry, address, property and EPC sources are ingested the same way
+with `--kinds buildings addresses properties epc`. Link and publish again after
+ingesting them.
 `epsm-db run config/gis-lake.toml --source-root /path/to/source-bundle` performs
 the complete workflow. The [national build runbook](docs/national_ingest.md) gives the order
 of work and the checks for a national build. The [GIS lake guide](docs/gis_first_lake.md) explains
