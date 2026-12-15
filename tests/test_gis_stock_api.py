@@ -146,3 +146,15 @@ def test_generator_logging_context_and_no_handlers():
     assert current_context() == {}
     generator.close()
     assert logging.getLogger("epsm_db").handlers == before
+
+
+def test_printouts_are_one_short_line_that_ends_with_the_next_step():
+    db = Database("postgresql://user:secret@host/no_connection")
+    stock = db.stock(municipality="Uddevalla")
+    item = record()
+    objects = (db, stock, db.building("one"), item, item.receipt)
+    for obj in objects:
+        text = repr(obj)
+        assert "\n" not in text and len(text) <= 160, text
+        assert "Next: ." in text, text
+        assert "secret" not in text, text

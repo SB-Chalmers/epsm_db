@@ -75,7 +75,7 @@ class Receipt:
         return (
             f"Receipt(dataset={_display_label(self.dataset_id)}, "
             f"building={_display_label(self.building_id)}, fields={len(self.fields)}, "
-            f"errors={len(self.errors)}, ready={self.ready_for_simulation})"
+            f"errors={len(self.errors)}, ready={self.ready_for_simulation}). Next: .report()"
         )
 
     __str__ = __repr__
@@ -161,7 +161,7 @@ class BuildingRecord:
         return (
             f"BuildingRecord(id={_display_label(self.building_id)}, "
             f"dataset={_display_label(self.dataset_id)}, components={len(self.components)}, "
-            f"observations={len(self.observations)})"
+            f"observations={len(self.observations)}). Next: .summary()"
         )
 
     __str__ = __repr__

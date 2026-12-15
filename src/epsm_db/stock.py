@@ -91,7 +91,10 @@ class Stock:
     def __repr__(self):
         from .records import _display_label
 
-        return f"{type(self).__name__}(municipality={_display_label(self._filters.get('municipality'))}; lazy)"
+        return (
+            f"{type(self).__name__}(municipality={_display_label(self._filters.get('municipality'))}; lazy). "
+            "Next: .matrix(), .records() or .to_epsm()"
+        )
 
     def describe(self):
         return {
@@ -553,7 +556,8 @@ class StockCell(Stock):
         return (
             f"StockCell(type={_display_label(self.building_type, 20)}, "
             f"era={_display_label(self.era, 12)}, "
-            f"ventilation={_display_label(self.ventilation, 8)}; lazy)"
+            f"ventilation={_display_label(self.ventilation, 8)}; lazy). "
+            "Next: .records() or .to_epsm()"
         )
 
     @cached_property

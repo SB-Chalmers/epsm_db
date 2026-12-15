@@ -40,7 +40,8 @@ class Database:
 
     def __repr__(self):
         pinned = f"; pinned to snapshot {self._pin!r}" if self._pin else ""
-        return f"Database(GIS lake; connection configured{pinned})"
+        return (f"Database(GIS lake; connection configured{pinned}). "
+                "Next: .stock(municipality=...) or .record(building_id)")
 
     @staticmethod
     def _publication(connection):
@@ -242,7 +243,7 @@ class Building:
     def __repr__(self):
         from .records import _display_label
 
-        return f"BuildingEvidence(id={_display_label(self.building_id)})"
+        return f"BuildingEvidence(id={_display_label(self.building_id)}). Next: .record() or .to_epsm()"
 
     def record(self):
         return self.db.record(self.building_id)
