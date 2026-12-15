@@ -21,9 +21,10 @@ cell = stock.cell(building_type="multi_family", era="SE.02")
 
 Constructors and representations do no database I/O. `Stock` loads no catalogue
 until a catalogue operation is requested. Install `epsm_db[catalogue]` for matrices
-and cells (Data 0.6.0+), and `epsm_db[epsm]` for conversion (EPSM 0.3.0+ and Core
-0.4.0+). These coordinated private packages must be available locally or through
-your configured package source.
+and cells (Data 0.7.0+), and `epsm_db[epsm]` for conversion (EPSM 0.5.0+ and Core
+0.9.0+). These packages are not on PyPI yet: install them from their public
+repositories with the command in the
+[EPSM README](https://github.com/SB-Chalmers/epsm#getting-started).
 
 Geographic filters intersect. Coordinates are EPSG:3006 metres. Bounding boxes
 and selected boundaries use exact geometric intersection, keeping whole features.
