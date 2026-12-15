@@ -93,8 +93,9 @@ buildings, receipts = cell.to_epsm(archetype="cell")  # Explicit assumptions
 cell.extract("selected-buildings.gpkg")  # Complete selection
 ```
 
-[Select many buildings for EPSM](docs/multi_building_selection.md) walks through
-choosing, counting, loading and handing over a selection. See [the stock API and EPSM model diagram](docs/stock_api.md) for current Data/Core
+[Select buildings for a study](docs/multi_building_selection.md) walks through
+pinning a snapshot, choosing, checking, loading and handing a selection to
+`epsm.Portfolio.from_stock`. See [the stock API and EPSM model diagram](docs/stock_api.md) for current Data/Core
 integration, receipts, portable records, geographic filters and complete extracts.
 
 Catalogue inspection uses Data 0.7.0+ public `Catalogue` methods. See
