@@ -1,3 +1,10 @@
+# Unreleased — select buildings for a study (15 December 2026)
+
+- `docs/multi_building_selection.md` is now a how-to: pin a snapshot, choose by
+  area, check coverage, load records and hand them to `epsm.Portfolio.from_stock`.
+  The database-free step runs as a test, and the page states no connection
+  details (#77).
+
 # Unreleased — renamed or removed (15 December 2026)
 
 These old names are gone, with no deprecated aliases (#75). Use the replacement.
