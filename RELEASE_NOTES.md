@@ -1,3 +1,10 @@
+# Unreleased — the extract file argument is `path` (15 December 2026)
+
+- `Lake.extract`, `Database.extract`, `Stock.extract` and `StockCell.extract` name their
+  file argument `path`, as the other EPSM packages do. It was `output`. Calls that pass
+  the file first, such as `stock.extract("buildings.gpkg")`, are unaffected; a call
+  with `output=` must now use `path=` (#81).
+
 # Unreleased — no connection details in the docs (15 December 2026)
 
 - Example connection URLs in the README, `docs/gis_first_lake.md` and
