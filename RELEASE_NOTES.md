@@ -1,3 +1,8 @@
+# Unreleased — `Lake` prints one short line (15 December 2026)
+
+- `Lake` prints as one line that names the next step and states no host, port or
+  account, as `Database` already does (#83).
+
 # Unreleased — the extract file argument is `path` (15 December 2026)
 
 - `Lake.extract`, `Database.extract`, `Stock.extract` and `StockCell.extract` name their
