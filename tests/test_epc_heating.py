@@ -5,7 +5,9 @@ import numpy as np
 import pytest
 
 from epsm_db.epc_heating import heating_target_from_raw, heating_target_from_record, period_heating_kwh
-from epsm_core.weather import hourly_axis
+
+# The period targets read the hour axis from Core, an optional install.
+hourly_axis = pytest.importorskip("epsm_core.weather").hourly_axis
 
 
 def test_post_v260_keeps_period_and_normal_year_targets_separate():
