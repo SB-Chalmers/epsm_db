@@ -41,7 +41,7 @@ Run each step and read its JSON result before the next. Each command prints
 progress on stderr and a result on stdout; keep both in the run directory.
 
 ```bash
-export EPSM_DATABASE_URL='postgresql://ubem_owner@127.0.0.1:55433/epsm_lake'
+export EPSM_DATABASE_URL='postgresql://<owner>@<host>:<port>/epsm_lake'
 SOURCES=/path/to/source-bundle
 mkdir -p run && cd run
 
@@ -124,7 +124,7 @@ the first failed check, before anything is recorded, and writes every result and
 log to the run directory together with a filled-in `run-record.md`.
 
 ```bash
-export EPSM_DATABASE_URL='postgresql://OWNER@localhost:PORT/epsm_lake'
+export EPSM_DATABASE_URL='postgresql://<owner>@<host>:<port>/epsm_lake'
 python scripts/close_national_build.py config/gis-lake.toml \
   --source-root /path/to/source-bundle \
   --snapshot 2026.12 --note "National build for the December 2026 release" \

@@ -60,7 +60,7 @@ db = Database(make_conninfo(
     host="<lake-host>",
     port=<lake-port>,
     dbname="epsm_lake",
-    user="your-cid",
+    user="<your-cid>",
     password=getpass("Database password: "),
     sslmode="disable",
     connect_timeout=10,
@@ -85,7 +85,7 @@ lake = Lake(make_conninfo(
     host="<lake-host>",
     port=<lake-port>,
     dbname="epsm_lake",
-    user="your-cid",
+    user="<your-cid>",
     password=getpass("Database password: "),
     sslmode="disable",
 ))

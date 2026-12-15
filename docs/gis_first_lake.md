@@ -160,7 +160,7 @@ accepted for compatibility. SQL initialization requires permission to install
 PostGIS, or PostGIS can be installed beforehand by the database administrator.
 
 ```bash
-export EPSM_DATABASE_URL='postgresql://ubem_owner@127.0.0.1:55433/epsm_gis'
+export EPSM_DATABASE_URL='postgresql://<owner>@<host>:<port>/epsm_gis'
 epsm-db init
 # Publish geometry and height evidence first, independently of EPC matching.
 epsm-db ingest config/gis-lake.toml --source-root /path/to/source-bundle \
