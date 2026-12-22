@@ -19,7 +19,7 @@ https://github.com/SB-Chalmers/epsm_db/blob/main/docs/stock_api.md.
 
 Importing this package opens no connection and loads no modelling catalogue.
 """
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 __all__ = ["Lake", "Database", "Stock", "StockCell", "BuildingRecord", "Receipt", "BuildingType",
            "PublicationPendingError", "RecordNotFoundError", "BoundaryUnavailableError",
            "SnapshotMismatchError", "SnapshotUnavailableError"]
