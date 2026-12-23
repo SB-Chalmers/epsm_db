@@ -152,6 +152,22 @@ class EPCHeatingTarget:
             return None
         return _number(self.raw_values, "EgiVVBered")
 
+    @property
+    def reported_hot_water_kwh(self):
+        """Measured energy for hot water over the declared period, all carriers together.
+
+        Newer certificates state it per carrier; older ones state one amount. None
+        when the period or the measurement basis is unclear, when no amount is
+        given, or when an amount can't be read. Never zero for a missing value.
+        """
+        unclear = {"measurement_period_not_twelve_months", "not_measurement_indicated"}
+        if unclear & set(self.exclusions):
+            return None
+        fields = {"after_v260": POST_DHW, "before_v260": ("EgiVVBered",)}.get(self.regime, ())
+        given = [field for field in fields if _has_observation(self.raw_values, field)]
+        amounts = [_number(self.raw_values, field) for field in given]
+        return None if not amounts or None in amounts else sum(amounts)
+
     def as_dict(self):
         return asdict(self)
 

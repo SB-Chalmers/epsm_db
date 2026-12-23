@@ -46,6 +46,7 @@ until you count or load it.
 city = db.stock(municipality="1480")                      # "Göteborg" also works
 district = db.stock(area_type="deso", area_code="1480C1010", boundary_version="2025")
 rectangle = db.stock(bbox=(318000, 6398000, 322000, 6402000))   # EPSG:3006 metres
+named = db.stock(building_ids=[first_id, second_id])      # buildings you already know
 old_flats = city.cell(building_type="multi_family", era="SE.02")  # needs epsm_db[catalogue]
 ```
 

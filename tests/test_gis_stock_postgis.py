@@ -209,6 +209,19 @@ def test_missing_geometry_remains_in_stock_and_stock_extract(lake, tmp_path):
     assert set(gpd.read_file(output).building_external_id) == {r.building_id for r in records}
 
 
+def test_a_stock_of_named_buildings(lake, tmp_path):
+    db = Database(lake.url)
+    stock = db.stock(building_ids=["api-a", "api-tied"])
+    assert len(stock) == 2
+    assert {r.building_id for r in stock.records()} == {"api-a", "api-tied"}
+    assert len(db.stock(building_ids=["api-a"], bbox=(0, 0, 1, 1))) == 0
+    output = tmp_path / "chosen.gpkg"
+    stock.extract(output, layers=["buildings"])
+    assert set(gpd.read_file(output).building_external_id) == {"api-a", "api-tied"}
+    with pytest.raises(ValueError, match="1 of 2 building_ids are not in this database: nowhere"):
+        db.stock(building_ids=["api-a", "nowhere"]).records()
+
+
 def test_all_height_evidence_and_unresolved_property_parts(lake):
     r = chosen(lake).record("api-a")
     assert len(r.components) == 2 and len(r.heights) == 4
