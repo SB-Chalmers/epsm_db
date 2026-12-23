@@ -2,7 +2,7 @@
 
 - `Database.stock(building_ids=[...])` selects buildings you already know. It combines
   with the other filters, and an identifier that is not in the database raises an error
-  that names it (#90).
+  that names it (#90). Records come in the order of the list (#92).
 - `EPCHeatingTarget.reported_hot_water_kwh`, and the same column in
   `Stock.epc_heating()`, give the declared hot water for both certificate versions. A
   missing, conflicting or calculated value is None, not zero (#89).
