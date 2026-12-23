@@ -213,7 +213,10 @@ def test_a_stock_of_named_buildings(lake, tmp_path):
     db = Database(lake.url)
     stock = db.stock(building_ids=["api-a", "api-tied"])
     assert len(stock) == 2
-    assert {r.building_id for r in stock.records()} == {"api-a", "api-tied"}
+    for order in (["api-a", "api-tied"], ["api-tied", "api-a"]):
+        chosen_records = db.stock(building_ids=order)
+        assert [r.building_id for r in chosen_records.records()] == order
+        assert [r.building_id for r in chosen_records.iter_records(batch_size=1)] == order
     assert len(db.stock(building_ids=["api-a"], bbox=(0, 0, 1, 1))) == 0
     output = tmp_path / "chosen.gpkg"
     stock.extract(output, layers=["buildings"])

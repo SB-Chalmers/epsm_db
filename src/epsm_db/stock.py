@@ -315,19 +315,30 @@ class Stock:
         _limit(batch_size, "batch_size", 10000)
         with self.db._read() as (connection, publication):
             where, values = self._where(connection)
-            cursor = 0
-            while True:
-                query = sql.SQL("""SELECT f.*,b.attributes,b.purposes,b.house_number,b.object_version,
-                    b.valid_from,b.registry_file_id,b.registry_source_record,ST_AsBinary(b.geom) AS geometry_wkb
-                    FROM gis.model_facts f JOIN gis.model_buildings b ON b.building_id=f.fid
-                    WHERE {} AND f.fid>%s ORDER BY f.fid LIMIT %s""").format(where)
-                rows = connection.execute(query, [*values, cursor, batch_size]).fetchall()
-                if not rows:
-                    break
+            select = sql.SQL("""SELECT f.*,b.attributes,b.purposes,b.house_number,b.object_version,
+                b.valid_from,b.registry_file_id,b.registry_source_record,ST_AsBinary(b.geom) AS geometry_wkb
+                FROM gis.model_facts f JOIN gis.model_buildings b ON b.building_id=f.fid
+                WHERE {} AND """).format(where)
+
+            def pages():
+                wanted = self._filters.get("building_ids")
+                if wanted is not None:  # in the order they were asked for
+                    query = select + sql.SQL("f.building_id=ANY(%s) ORDER BY f.fid")
+                    for start in range(0, len(wanted), batch_size):
+                        page = list(wanted[start : start + batch_size])
+                        rows = connection.execute(query, [*values, page]).fetchall()
+                        yield sorted(rows, key=lambda row: page.index(row["building_id"]))
+                    return
+                query = select + sql.SQL("f.fid>%s ORDER BY f.fid LIMIT %s")
+                cursor = 0
+                while rows := connection.execute(query, [*values, cursor, batch_size]).fetchall():
+                    yield rows
+                    cursor = rows[-1]["fid"]
+
+            for rows in pages():
                 yield from hydrate(
                     connection, rows, publication, self.describe(), self.db._lake.url
                 )
-                cursor = rows[-1]["fid"]
 
     def __iter__(self):
         return self.iter_records()

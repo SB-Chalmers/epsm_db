@@ -124,8 +124,9 @@ class Database:
     ):
         """Select buildings; filters given together intersect, and no filter means all.
 
-        ``building_ids`` is a list of the database's own building identifiers. Reading
-        the selection raises ValueError when one of them is not in the database.
+        ``building_ids`` is a list of the database's own building identifiers. Its
+        records come in that order. Reading the selection raises ValueError when one of
+        them is not in the database.
         """
         from .stock import Stock
 
