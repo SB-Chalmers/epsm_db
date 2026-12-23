@@ -83,6 +83,22 @@ def test_record_adapter_preserves_raw_mapping_and_duplicate_observations():
     assert "invalid_heating_fields" in target.exclusions
 
 
+def test_declared_hot_water_reads_both_certificate_versions():
+    period = {"EgiBeraknatVarde": ["Nej"], "EgiForstaArManad": ["1901"], "EgiSistaArManad": ["1912"]}
+    new = dict(period, EgiFjarrvarmeUPPV=["10000"], EgiFjarrvarmeVV=["2000"], EgiElVV=["500"])
+    assert heating_target_from_raw("efter_v260:1", new).reported_hot_water_kwh == 2500
+    old = dict(period, EgiFjarrvarme=["13000"], EgiVVBered=["3000"])
+    assert heating_target_from_raw("fore_v260:1", old).reported_hot_water_kwh == 3000
+
+    def without(**changes):
+        return heating_target_from_raw("efter_v260:1", dict(new, **changes)).reported_hot_water_kwh
+
+    assert without(EgiElVV=["500", "600"]) is None  # conflicting
+    assert without(EgiFjarrvarmeVV=[], EgiElVV=[]) is None  # not declared
+    assert without(EgiBeraknatVarde=["Ja"]) is None  # calculated
+    assert without(EgiSistaArManad=["1906"]) is None  # half a year
+
+
 def test_period_sums_cross_year_and_leap_calendar():
     for year, expected_hours in ((2019, 4416), (2020, 4368)):
         axis = hourly_axis(year)

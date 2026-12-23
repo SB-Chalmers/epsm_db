@@ -54,6 +54,12 @@ def test_selectors_validate_early():
     with pytest.raises(ValueError):
         db.stock(municipality="not a municipality")
     assert db.stock(municipality=485).describe()["municipality"] == "0485"
+    with pytest.raises(ValueError, match="empty"):
+        db.stock(building_ids=[])
+    with pytest.raises(TypeError, match="list of building identifiers"):
+        db.stock(building_ids="one")
+    chosen = db.stock(building_ids=["b", "a", "b"])
+    assert chosen.describe()["building_ids"] == ("b", "a")
 
 
 def test_portable_additions_and_old_envelopes_roundtrip():

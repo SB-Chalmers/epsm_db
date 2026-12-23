@@ -135,7 +135,9 @@ Records keep raw EPC values, mapping authority and ambiguous links. Unknown or
 conflicting certificate dates and latest-date ties prevent selecting one latest
 certificate. Shared certificates retain their totals without building allocation.
 Reported Atemp and geometric conditioned floor area keep their different meanings.
-`epc_heating()` reports exclusions; it does not allocate a shared heating total.
+`epc_heating()` reports exclusions; it does not allocate a shared heating total. It
+gives declared space heating and, in `reported_hot_water_kwh`, declared hot water;
+`EPCHeatingTarget.reported_hot_water_kwh` is the same value for one record.
 
 `epsm_db.epc_systems.observed_systems_from_record(record)` reads the systems a
 record's selected EPC reports: ventilation (S, F, Fmed, FT or FTX, with conflicts

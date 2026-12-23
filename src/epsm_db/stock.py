@@ -49,6 +49,17 @@ def _municipality(value):
     return matches[0]
 
 
+def _building_ids(value):
+    if value is None:
+        return None
+    if isinstance(value, (str, bytes)):
+        raise TypeError("building_ids is a list of building identifiers, such as [identifier]")
+    chosen = tuple(dict.fromkeys(str(item) for item in value))
+    if not chosen:
+        raise ValueError("building_ids is empty; leave it out to select every building")
+    return chosen
+
+
 class Stock:
     """A lazy selection. repr performs no queries, catalogue loading or counting."""
 
@@ -61,6 +72,7 @@ class Stock:
         area_type=None,
         area_code=None,
         boundary_version=None,
+        building_ids=None,
         _filters=None,
     ):
         self.db = db
@@ -86,6 +98,7 @@ class Stock:
             "area_type": area_type,
             "area_code": str(area_code) if area_code is not None else None,
             "boundary_version": str(boundary_version) if boundary_version is not None else None,
+            "building_ids": _building_ids(building_ids),
         }
 
     def __repr__(self):
@@ -143,6 +156,23 @@ class Stock:
                 )
             )
             values.append(found[0]["fid"])
+        if filters.get("building_ids") is not None:
+            wanted = list(filters["building_ids"])
+            found = {
+                row["building_id"]
+                for row in connection.execute(
+                    "SELECT building_id FROM gis.model_facts WHERE building_id=ANY(%s)", (wanted,)
+                )
+            }
+            absent = [key for key in wanted if key not in found]
+            if absent:
+                raise ValueError(
+                    f"{len(absent)} of {len(wanted)} building_ids are not in this database: "
+                    + ", ".join(absent[:5])
+                    + (", ..." if len(absent) > 5 else "")
+                )
+            clauses.append(sql.SQL("f.building_id=ANY(%s)"))
+            values.append(wanted)
         if filters.get("building_type") is not None:
             if filters["building_type"] == "generic":
                 clauses.append(
@@ -391,6 +421,7 @@ class Stock:
             exclusions = (
                 target.exclusions if target is not None else ("unresolved_certificate_scope",)
             )
+            hot_water = target.reported_hot_water_kwh if target is not None else None
             area = record.atemp_m2
             rows.append(
                 {
@@ -400,6 +431,7 @@ class Stock:
                     "reported_heating_kwh_m2": amount / area
                     if amount is not None and area and area > 0
                     else None,
+                    "reported_hot_water_kwh": hot_water,
                     "exclusions": exclusions,
                 }
             )
@@ -410,6 +442,7 @@ class Stock:
                 "atemp_m2",
                 "reported_heating_kwh",
                 "reported_heating_kwh_m2",
+                "reported_hot_water_kwh",
                 "exclusions",
             ],
         )

@@ -113,8 +113,20 @@ class Database:
             yield connection, publication
 
     def stock(
-        self, *, municipality=None, bbox=None, area_type=None, area_code=None, boundary_version=None
+        self,
+        *,
+        municipality=None,
+        bbox=None,
+        area_type=None,
+        area_code=None,
+        boundary_version=None,
+        building_ids=None,
     ):
+        """Select buildings; filters given together intersect, and no filter means all.
+
+        ``building_ids`` is a list of the database's own building identifiers. Reading
+        the selection raises ValueError when one of them is not in the database.
+        """
         from .stock import Stock
 
         return Stock(
@@ -124,6 +136,7 @@ class Database:
             area_type=area_type,
             area_code=area_code,
             boundary_version=boundary_version,
+            building_ids=building_ids,
         )
 
     @operation("database.record.read", level=10)
